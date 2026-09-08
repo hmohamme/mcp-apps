@@ -1,0 +1,71 @@
+[
+  {
+    "tool": "create_task_preview_v4",
+    "uri": "ui://widget/task_preview.html",
+    "filename": "create-task-preview.html",
+    "mimeType": "text/html;profile=mcp-app",
+    "bytes": 1480105,
+    "sha256": "9ab9dcf7870ffe4995f6d98d87a39a02662678b21111354eb8803e6a0eff258d",
+    "sourceServer": "Asana MCP Server (https://mcp.asana.com/v2/mcp)",
+    "retrievalDate": "2026-09-08",
+    "sourceProjectUrl": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server",
+    "_meta": {
+      "ui": {
+        "csp": {
+          "connectDomains": [],
+          "resourceDomains": [
+            "https://*.s3.amazonaws.com",
+            "https://asanausercontent.com"
+          ]
+        },
+        "prefersBorder": false
+      }
+    }
+  },
+  {
+    "tool": "search_tasks_preview",
+    "uri": "ui://widget/search_tasks_preview.html",
+    "filename": "search-tasks-preview.html",
+    "mimeType": "text/html;profile=mcp-app",
+    "bytes": 906982,
+    "sha256": "ce7198ec8cbfd44d06a7b0d2a6863cf52c731102c4c458822f6527636141d9f0",
+    "sourceServer": "Asana MCP Server (https://mcp.asana.com/v2/mcp)",
+    "retrievalDate": "2026-09-08",
+    "sourceProjectUrl": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server",
+    "_meta": {
+      "ui": {
+        "csp": {
+          "connectDomains": [],
+          "resourceDomains": [
+            "https://*.s3.amazonaws.com",
+            "https://asanausercontent.com"
+          ]
+        },
+        "prefersBorder": false
+      }
+    }
+  },
+  {
+    "tool": "create_project_preview_v3",
+    "uri": "ui://widget/project_preview.html",
+    "filename": "create-project-preview.html",
+    "mimeType": "text/html;profile=mcp-app",
+    "bytes": 1609059,
+    "sha256": "ff903079fa7b04923d6983e18c2a050e37133695c9937f240b708db3f97ce6aa",
+    "sourceServer": "Asana MCP Server (https://mcp.asana.com/v2/mcp)",
+    "retrievalDate": "2026-09-08",
+    "sourceProjectUrl": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server",
+    "_meta": {
+      "ui": {
+        "csp": {
+          "connectDomains": [],
+          "resourceDomains": [
+            "https://*.s3.amazonaws.com",
+            "https://asanausercontent.com"
+          ]
+        },
+        "prefersBorder": false
+      }
+    }
+  }
+]

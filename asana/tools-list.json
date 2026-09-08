@@ -1,0 +1,417 @@
+{
+  "tools": [
+    {
+      "name": "create_task_preview_v4",
+      "title": "Preview task creation",
+      "description": "Generates a visual preview of a single task and asks for confirmation before creation. NON-DEFAULT tool for task creation: Use only when the user explicitly opts in with visually previewing, reviewing, or confirming a task before creation, or when the user implies they want to check or verify before the task is saved. Do not use when the user wants to create multiple tasks (2 or more) - use create_task or create_tasks instead. When the user's request implies a project, suggest a project via project_gid. When you set project_gid, it is preferable to also set section_gid when you can reasonably resolve a section (e.g. call get_project with include_sections true to list section GIDs for that project and match the user's intent); omit section_gid when the section is unknown, not specified, or irrelevant. When the user wants subtasks on the new task, pass a subtasks array (one level only; at most 5 subtasks; entries are not added to any project).",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "taskName": {
+            "type": "string",
+            "description": "Name of the task."
+          },
+          "isComplete": {
+            "description": "Whether the task is completed. Defaults to false if not provided.",
+            "type": "boolean"
+          },
+          "startDate": {
+            "description": "Start date of the task in YYYY-MM-DD format, or null if the task has no start date. If the start date is provided, the due date must also be provided. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueDate": {
+            "description": "Due date of the task in YYYY-MM-DD format, or null if the task has no due date. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "description": "Assignee of the task, or null if the task is unassigned. This can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. Defaults to null if not provided.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "description": "Task details as Markdown (not raw HTML), or null. Use real list lines (`- item` or `1. item`); avoid one line of middot bullets — they will not become lists. The preview rich-text supports headings **h1** and **h2**, marks **strong**, **em**, **u**, **s**, inline **code**, and lists **ul** / **ol** / **li** — use the same constructs in Markdown. The server normalizes Markdown to HTML for the preview and Asana `html_notes`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project_gid": {
+            "description": "GID of an existing project to add the task to, or null. When you set this, it is preferable to also pass section_gid when you can resolve a section for that project (call get_project with include_sections true to list section GIDs for that project); omitting section_gid is fine when placement is unclear or irrelevant.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "section_gid": {
+            "description": "GID of an existing section to add the task to, or null. Project must also be set if section is provided, and the section must be in the project. Optional; omit when unknown or not specified. When project_gid is set, including section_gid is preferable if you can infer or look up a section (call get_project with include_sections true to list section GIDs for that project).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtasks": {
+            "description": "Optional array of subtasks (one level only; subtasks are not added to any project). Limit to no more than 5 unless necessary. Each entry may include taskName (required), description, isComplete, startDate and dueDate (YYYY-MM-DD), and assignee (me, email, or user id).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "taskName": {
+                  "type": "string",
+                  "description": "Name of the task."
+                },
+                "description": {
+                  "description": "Task details as Markdown (not raw HTML), or null. Use real list lines (`- item` or `1. item`); avoid one line of middot bullets — they will not become lists. The preview rich-text supports headings **h1** and **h2**, marks **strong**, **em**, **u**, **s**, inline **code**, and lists **ul** / **ol** / **li** — use the same constructs in Markdown. The server normalizes Markdown to HTML for the preview and Asana `html_notes`.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isComplete": {
+                  "description": "Whether the task is completed. Defaults to false if not provided.",
+                  "type": "boolean"
+                },
+                "startDate": {
+                  "description": "Start date of the task in YYYY-MM-DD format, or null if the task has no start date. If the start date is provided, the due date must also be provided. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "dueDate": {
+                  "description": "Due date of the task in YYYY-MM-DD format, or null if the task has no due date. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "assignee": {
+                  "description": "Assignee of the task, or null if the task is unassigned. This can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. Defaults to null if not provided.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "taskName"
+              ]
+            }
+          }
+        },
+        "required": [
+          "taskName"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Preview task creation"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://widget/task_preview.html"
+        },
+        "ui/resourceUri": "ui://widget/task_preview.html"
+      }
+    },
+    {
+      "name": "search_tasks_preview",
+      "title": "Preview task search results",
+      "description": "Search for tasks in the workspace and render a preview of the results. Use this tool for all requests where the user explicitly opts in with rendering a preview or visual of the search results (e.g., 'show me a preview of my tasks', 'visualize my tasks', etc). All search filters are optional, but use at least one search filter to limit the results to a specific set of tasks. For example, use the 'completed' filter to show only completed tasks, 'projects_any' to show tasks in a specific project,  or when the user uses possessive language like 'my' (e.g., 'my tasks', 'my overdue tasks', 'my high-priority tasks'), you MUST always set assignee_any='me', in addition to any other applicable filters. Use the 'text' filter as a freeform search term to find tasks that match the specified text (exactly) in the task name or description. After calling this tool, do not summarize, list, or mention specific task names in your response.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "text": {
+            "description": "Freeform text to search for in task names and descriptions.",
+            "type": "string"
+          },
+          "completed": {
+            "description": "Filter to either completed or incomplete tasks only. Leave blank to show both completed and incomplete tasks. Prefer filtering to incomplete tasks only, EXCEPT when the user specifically and EXPLICITLY asks for completed tasks only, or both completed and incomplete tasks.",
+            "type": "boolean"
+          },
+          "completed_on_before": {
+            "description": "Filter to tasks completed before the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks completed before any date, including incomplete tasks.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "completed_on_after": {
+            "description": "Filter to tasks completed after the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks completed after any date, including incomplete tasks.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "start_on_before": {
+            "description": "Filter to tasks with a start date before the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks with a start date before any date, including tasks with no start date.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "start_on_after": {
+            "description": "Filter to tasks with a start date after the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks with a start date after any date, including tasks with no start date.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "due_on_before": {
+            "description": "Filter to tasks due before the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks due before any date, including tasks with no due date.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "due_on_after": {
+            "description": "Filter to tasks due after the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks due after any date, including tasks with no due date.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "assignee_any": {
+            "description": "Filter to tasks with assignees matching any of the comma-separated list of user identifiers. User identifiers can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. For example, if the user specifies \"my tasks\", set assignee_any to \"me\". Leave blank to show tasks assigned to any user.",
+            "type": "string"
+          },
+          "created_on_before": {
+            "description": "Filter to tasks created before the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks created before any date.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "created_on_after": {
+            "description": "Filter to tasks created after the specified date. Date must be in YYYY-MM-DD format. Leave blank to show tasks created after any date.",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "created_by_any": {
+            "description": "Filter to tasks created by a user matching any of the comma-separated list of user identifiers. User identifiers can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. Leave blank to show tasks created by any user.",
+            "type": "string"
+          },
+          "followers_any": {
+            "description": "Filter to tasks followed by any of the comma-separated list of user identifiers. User identifiers can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. Leave blank to show tasks followed by any user.",
+            "type": "string"
+          },
+          "projects_any": {
+            "description": "Filter to tasks in any of the comma-separated list of project IDs (GIDs). Project IDs can be chosen among those found using asana_get_projects. Leave blank to show tasks in any project.",
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Preview task search results"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://widget/search_tasks_preview.html"
+        },
+        "ui/resourceUri": "ui://widget/search_tasks_preview.html"
+      }
+    },
+    {
+      "name": "create_project_preview_v3",
+      "title": "Preview project creation",
+      "description": "Show a visual preview of a project structure before the project is created in Asana. Do not use this tool for ordinary creation requests—use create_project instead when the user asks to create, set up, or add a project (with or without sections and tasks). Call this tool only when the user explicitly asks to preview first, see the plan before creating, review or confirm before creating, or postpone creation until they approve. Tasks in `sections` may include optional `subtasks` arrays (one level only; limit to no more than 5 per task unless necessary).",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "project_name": {
+            "type": "string",
+            "description": "Name of the project to create."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sectionName": {
+                  "type": "string",
+                  "description": "Name of the section."
+                },
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "taskName": {
+                        "type": "string",
+                        "description": "Name of the task."
+                      },
+                      "description": {
+                        "description": "Task details as Markdown (not raw HTML), or null. Use real list lines (`- item` or `1. item`); avoid one line of middot bullets — they will not become lists. The preview rich-text supports headings **h1** and **h2**, marks **strong**, **em**, **u**, **s**, inline **code**, and lists **ul** / **ol** / **li** — use the same constructs in Markdown. The server normalizes Markdown to HTML for the preview and Asana `html_notes`.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "isComplete": {
+                        "description": "Whether the task is completed. Defaults to false if not provided.",
+                        "type": "boolean"
+                      },
+                      "startDate": {
+                        "description": "Start date of the task in YYYY-MM-DD format, or null if the task has no start date. If the start date is provided, the due date must also be provided. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "dueDate": {
+                        "description": "Due date of the task in YYYY-MM-DD format, or null if the task has no due date. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "assignee": {
+                        "description": "Assignee of the task, or null if the task is unassigned. This can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. Defaults to null if not provided.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "priority": {
+                        "description": "Priority level of the task. Must be one of 'low', 'medium', 'high', or null. Defaults to null if not provided.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "subtasks": {
+                        "description": "Optional array of subtasks. Each may have taskName, description, isComplete, startDate, dueDate, and assignee (me, email, or user id). ",
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "taskName": {
+                              "type": "string",
+                              "description": "Name of the task."
+                            },
+                            "description": {
+                              "description": "Task details as Markdown (not raw HTML), or null. Use real list lines (`- item` or `1. item`); avoid one line of middot bullets — they will not become lists. The preview rich-text supports headings **h1** and **h2**, marks **strong**, **em**, **u**, **s**, inline **code**, and lists **ul** / **ol** / **li** — use the same constructs in Markdown. The server normalizes Markdown to HTML for the preview and Asana `html_notes`.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "isComplete": {
+                              "description": "Whether the task is completed. Defaults to false if not provided.",
+                              "type": "boolean"
+                            },
+                            "startDate": {
+                              "description": "Start date of the task in YYYY-MM-DD format, or null if the task has no start date. If the start date is provided, the due date must also be provided. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "dueDate": {
+                              "description": "Due date of the task in YYYY-MM-DD format, or null if the task has no due date. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "assignee": {
+                              "description": "Assignee of the task, or null if the task is unassigned. This can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. Defaults to null if not provided.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "taskName"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "taskName"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "sectionName",
+                "tasks"
+              ]
+            },
+            "description": "Users will give you a request to create a project with a certain purpose. Use your own knowledge of project management and the principles and guidance below to design the best project structure possible.\n\nJSON array of section objects. Each section must have:\n- sectionName (string): Name of the section.\n- tasks (array): Array of task objects.\n\nEach task object must have:\n- taskName (string): Name of the task.\n- description (string | null): Task details as Markdown (not raw HTML), or null. Use real list lines (`- item` or `1. item`); avoid one line of middot bullets — they will not become lists. The preview rich-text supports headings **h1** and **h2**, marks **strong**, **em**, **u**, **s**, inline **code**, and lists **ul** / **ol** / **li** — use the same constructs in Markdown. The server normalizes Markdown to HTML for the preview and Asana `html_notes`.\n- isComplete (boolean): Whether the task is completed. Defaults to false if not provided.\n- startDate (string | null): Start date of the task in YYYY-MM-DD format, or null if the task has no start date. If the start date is provided, the due date must also be provided. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.\n- dueDate (string | null): Due date of the task in YYYY-MM-DD format, or null if the task has no due date. If both the start date and due date are provided, the due date must be greater than or equal to the start date. Defaults to null if not provided.\n- assignee (string | null): Assignee of the task, or null if the task is unassigned. This can be \"me\", an email, or a user GID chosen among those found using asana_get_workspace_users. Defaults to null if not provided.\n- priority (\"low\" | \"medium\" | \"high\" | null): Priority level of the task. Must be one of 'low', 'medium', 'high', or null. Defaults to null if not provided.\n\nThis is general guidance for creating good project structures. Follow these principles and guidance as closely as possible unless the user specifically asks you to do otherwise:\nCreate the project structure in the same language as the user's request.\n\n- Project should have >=4 sections.\n\n- Limit the number of tasks to no more than 5 tasks per section.\n\n- Limit sections up to 6.\n\n- Every section should have at least one task.\n\n- If the user does not specifically give you tasks they want to include in their project, make tasks for the project that are aligned with the project's purpose.\n\n- Only mark tasks as complete (isComplete: true) if the user specifically mentioned they already completed that work. Otherwise, all tasks should be incomplete (isComplete: false).\n\n- When adding dates to tasks, always provide BOTH startDate and dueDate together as a date range. Never provide only dueDate without startDate. Add date ranges to several tasks so they will be useful for timeline and calendar views when the project is created.\n\n- All dates must be in the future (today or later), never in the past.\n\n- Create logical, sequential timelines that make sense for the project's purpose. Tasks should progress in a meaningful order (e.g., beginner tasks before advanced tasks, setup tasks before execution tasks).\n\n- Dates should form a coherent timeline, not be randomly scattered.\n\n- Prefer including the 'priority' custom field for every task (one of 'low', 'medium', or 'high'), unless the user has specifically instructed you not to. This helps users organize their work by importance.\n\n- Tasks may include an optional 'subtasks' array (one level only). Limit to no more than 5 subtasks per task unless necessary. Each subtask has taskName and optionally description.\n\nExample:\n[\n  {\n    \"sectionName\": \"Backlog\",\n    \"tasks\": [\n      {\n        \"taskName\": \"Design homepage\",\n        \"description\": \"Create a modern and responsive homepage design\",\n        \"isComplete\": false,\n        \"startDate\": \"2025-01-10\",\n        \"dueDate\": \"2025-01-15\",\n        \"assignee\": \"123456789\",\n        \"priority\": \"high\"\n      },\n      {\n        \"taskName\": \"Write documentation\",\n        \"description\": null,\n        \"isComplete\": false,\n        \"startDate\": \"2025-01-15\",\n        \"dueDate\": \"2025-01-20\",\n        \"assignee\": \"987654321\",\n        \"priority\": \"medium\"\n      }\n    ]\n  },\n  {\n    \"sectionName\": \"In Progress\",\n    \"tasks\": [\n      {\n        \"taskName\": \"Implement API endpoints\",\n        \"description\": \"Build RESTful API endpoints for user management\",\n        \"isComplete\": false,\n        \"startDate\": \"2025-01-10\",\n        \"dueDate\": \"2025-01-25\",\n        \"assignee\": \"123456789\",\n        \"priority\": \"high\"\n      },\n      {\n        \"taskName\": \"Code review\",\n        \"description\": null,\n        \"isComplete\": false,\n        \"startDate\": \"2025-01-25\",\n        \"dueDate\": \"2025-01-30\",\n        \"assignee\": null,\n        \"priority\": \"medium\"\n      },\n      {\n        \"taskName\": \"Deploy to staging\",\n        \"description\": \"Deploy the latest version to staging environment\",\n        \"isComplete\": false,\n        \"startDate\": \"2025-01-05\",\n        \"dueDate\": \"2025-01-08\",\n        \"assignee\": \"987654321\",\n        \"priority\": \"high\"\n      }\n    ]\n  }\n]"
+          }
+        },
+        "required": [
+          "project_name",
+          "sections"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "title": "Preview project creation"
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://widget/project_preview.html"
+        },
+        "ui/resourceUri": "ui://widget/project_preview.html"
+      }
+    }
+  ]
+}
